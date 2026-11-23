@@ -19,7 +19,16 @@ export default function SignUp() {
     setIsSubmitting(true);
 
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+          },
+        },
+      });
 
       if (error) {
         setErrorMessage(error.message);

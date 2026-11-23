@@ -2,6 +2,10 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Supabase profile setup
+
+Run [`supabase/create_profile_trigger.sql`](./supabase/create_profile_trigger.sql) once in the Supabase SQL Editor. The sign-up form saves first and last names as Auth user metadata, and this trigger copies them with the user's ID and email into `public.profile`. It applies to new sign-ups; existing Auth users are not backfilled automatically.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
