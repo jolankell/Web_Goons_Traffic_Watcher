@@ -1,0 +1,31 @@
+import { Button } from "react-bootstrap";
+import Login from "./components/Login";
+import SignUp from "./components/SignUp";
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <h1>Traffic Tracker</h1>
+      <p>Track your traffic easily</p>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <Login />
+              <p>...or sign up</p>
+              <Button as={Link} to="/signup" variant="primary">
+                Sign Up
+              </Button>
+            </>
+          }
+        />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
