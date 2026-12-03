@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Button, Form } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 
 function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [signedInEmail, setSignedInEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -15,7 +16,7 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -25,7 +26,7 @@ function Login() {
         return;
       }
 
-      setSignedInEmail(data.user.email ?? email);
+      navigate("/home", { replace: true });
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -40,32 +41,28 @@ function Login() {
   return (
     <>
       <h2>Login</h2>
-      {signedInEmail ? (
-        <p role="status">Logged in as {signedInEmail}</p>
-      ) : (
-        <Form onSubmit={handleSubmit} className="login-form">
-          <input
-            type="email"
-            placeholder="Email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <input
-            placeholder="Password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-          />
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Logging in..." : "Login"}
-          </Button>
-          {errorMessage && <p role="alert">{errorMessage}</p>}
-        </Form>
-      )}
+      <Form onSubmit={handleSubmit} className="login-form">
+        <input
+          type="email"
+          placeholder="Email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          placeholder="Password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          type="password"
+        />
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Logging in..." : "Login"}
+        </Button>
+        {errorMessage && <p role="alert">{errorMessage}</p>}
+      </Form>
     </>
   );
 }
