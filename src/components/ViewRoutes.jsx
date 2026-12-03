@@ -1,12 +1,11 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../supabaseClient";
 
+export default function ViewRoutes() {
 
-function ViewRoutes() {
     return (
-        <> 
-            <h2>Active Routes</h2>
+        <>
+            <h2>Your Routes</h2>
         </>
-
     );
 }
-
-export default ViewRoutes;
