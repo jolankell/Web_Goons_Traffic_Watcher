@@ -1,5 +1,6 @@
 import { Button } from "react-bootstrap";
 import Login from "./components/Login";
+import Homepage from "./components/Homepage";
 import SignUp from "./components/SignUp";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 
@@ -21,6 +22,7 @@ function App() {
             </>
           }
         />
+        <Route path="/home" element={<Homepage />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
