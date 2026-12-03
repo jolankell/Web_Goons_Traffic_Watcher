@@ -117,3 +117,23 @@ code {
   max-width: 400px;
   margin: 0 auto;
 }
+
+.homepage {
+  margin: 1rem;
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.homepage a {
+  display: flex;
+  flex: 1;
+  min-height: 140px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  text-decoration: none;
+}
