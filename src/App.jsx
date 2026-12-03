@@ -3,6 +3,7 @@ import Login from "./components/Login";
 import Homepage from "./components/Homepage";
 import SignUp from "./components/SignUp";
 import ViewRoutes from "./components/ViewRoutes";
+import ManageRoutes from "./components/ManageRoutes";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/ViewRoutes" element={<ViewRoutes />}/>
+        <Route path="/ManageRoutes" element={<ManageRoutes />}/>
       </Routes>
     </BrowserRouter>
   );
