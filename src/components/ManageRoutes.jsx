@@ -6,17 +6,24 @@ import { supabase } from '../supabaseClient';
 function ManageRoutes() {
     const [roads, setRoads] = useState([]);
 
+    function deleteRoad(roadId) {
+
+    }
+
     useEffect(() => {
         async function fetchRoads() {
+            console.log('Fetching roads...');
             const { data, error } = await supabase
                 .from("road")
                 .select("*");
-                
+            console.log('Fetched roads:', data);
+
             if (error) {
                 console.error('Error fetching roads:', error);
             } else {
                 setRoads(data);
             }
+            console.log('Finished fetching roads:');
         }
 
         fetchRoads();
@@ -25,7 +32,7 @@ function ManageRoutes() {
     return (
         <div className="manage-routes">
             Manage Routes
-            <div className="manage-layout">
+            <div className="manage-layout" styles={styles.layout}>
                 <div className="manage-map">
                     <MapContainer
                         center={[47.6062, -122.3321]}
@@ -45,25 +52,24 @@ function ManageRoutes() {
                         <input type="text" placeholder="Latitude" style={styles.sidebarInput} />
                         <input type="text" placeholder="Longitude" style={styles.sidebarInput} />
                     </form>
-                    <div classname="current-roads">
+                    <div className="current-roads">
                         Monitored Roads
-                        {roads.map((road, index) => (
-                            <div>
-                                {road.name} 
-                                <button onClick={() => {
-                                    // Remove the road from the list
-                                    const newRoads = [...roads];
-                                    newRoads.splice(index, 1);
-                                    setRoads(newRoads);
-                                }}>
-                                    Delete
-                                </button>
+                        {roads ? roads.map((road) => (
+                            <div key={road.id} style={styles.roadItem}>
+                                <div style={styles.roadInfo}>
+                                    <strong>{road.name}</strong>
+                                    <small style={styles.roadCoordinates}>
+                                        {road.gps_point?.coordinates?.[1]?.toFixed(5)},
+                                        {road.gps_point?.coordinates?.[0]?.toFixed(5)}
+                                    </small>
+                                </div>
+                                <button onClick={() => deleteRoad(road.id)}>Delete</button>
                             </div>
-                        ))}
+                        )) : "loading..."}
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     );
 }
 
@@ -84,5 +90,36 @@ const styles = {
         padding: "5px",
         border: "1px solid #ccc",
         borderRadius: "3px",
-    }
+    },
+    layout: {
+        display: "flex",
+        gap: "20px",
+        padding: "20px",
+        flexWrap: "wrap",
+    },
+    map: {
+        flex: "1 1 400px",
+        minWidth: 0,
+    },
+    currentRoads: {
+        marginTop: "20px",
+        fontSize: "14px",
+    },
+    roadItem: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: "10px",
+        padding: "10px 0",
+        borderBottom: "1px solid #ddd",
+    },
+    roadInfo: {
+        display: "flex",
+        flexDirection: "column",
+        textAlign: "left",
+    },
+    roadCoordinates: {
+        color: "gray",
+        fontSize: "12px",
+    },
 }
