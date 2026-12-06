@@ -6,7 +6,7 @@ import {
   useMap,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../supabaseClient";
 
 // These two components must be rendered inside MapContainer to access
@@ -52,18 +52,86 @@ function MapPositionUpdater({ point }) {
  */
 function ManageRoutes() {
   const [roads, setRoads] = useState([]);
-
-  // Editable coordinate fields, stored as strings to allow empty input.
-  const [longitude, setLongitude] = useState("");
-  const [latitude, setLatitude] = useState("");
-
-  // The selected geographic location used by the map marker.
   const [selectedPoint, setSelectedPoint] = useState(null);
 
-  async function addRoad() {
-    //todo: validate inputs and insert
-    return;
-}
+  const latitudeInput = useRef(null);
+  const longitudeInput = useRef(null);
+
+  async function addRoad(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const roadName = formData.get("roadName").trim();
+    const lat = Number(formData.get("latitude"));
+    const lng = Number(formData.get("longitude"));
+
+    if (
+      !roadName.trim() ||
+      !latitudeInput.current.value.trim() ||
+      !longitudeInput.current.value.trim() ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      alert("Invalid road name or coordinates");
+      return;
+    }
+
+    // Retrieve the currently authenticated user.
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+      console.error("Unable to retrieve user:", userError);
+      return;
+    }
+
+    // GeoJSON stores longitude before latitude.
+    const gpsPoint = {
+      type: "Point",
+      coordinates: [lng, lat],
+    };
+
+    // Need to use .select() to ask for the id to be returned, supabase doesn't return it by default
+    const { data: newRoad, error: roadError } = await supabase
+      .from("road")
+      .insert({
+        name: roadName,
+        gps_point: gpsPoint,
+      })
+      .select("id, name, gps_point, status")
+      .single();
+
+    if (roadError) {
+      console.error("Error adding road:", roadError);
+      return;
+    }
+
+    // Associate the road with the current user's profile.
+    const { error: associationError } = await supabase
+      .from("profile_to_road")
+      .insert({
+        profile_id: user.id,
+        road_id: newRoad.id,
+      });
+
+    if (associationError) {
+      console.error("Error associating road:", associationError);
+      return;
+    }
+
+    setRoads((previousRoads) => [...previousRoads, newRoad]);
+
+    latitudeInput.current.value = "";
+    longitudeInput.current.value = "";
+    setSelectedPoint(null);
+  }
 
   /**
    * Removes a road from the current user's monitored roads.
@@ -72,9 +140,9 @@ function ManageRoutes() {
    */
   async function deleteRoad(roadId) {
     const { error } = await supabase
-        .from("profile_to_road")
-        .delete()
-        .eq("id", roadId);
+      .from("profile_to_road")
+      .delete()
+      .eq("id", roadId);
 
     if (error) {
       console.error("Error deleting road:", error);
@@ -91,8 +159,9 @@ function ManageRoutes() {
    */
   function selectPoint(point) {
     setSelectedPoint(point);
-    setLatitude(point.lat.toFixed(6));
-    setLongitude(point.lng.toFixed(6));
+
+    latitudeInput.current.value = point.lat.toFixed(6);
+    longitudeInput.current.value = point.lng.toFixed(6);
   }
 
   /**
@@ -100,13 +169,13 @@ function ManageRoutes() {
    * Displays an alert and leaves the selected point unchanged if invalid.
    */
   function goToPoint() {
-    const lat = Number(latitude);
-    const lng = Number(longitude);
+    const lat = Number(latitudeInput.current.value);
+    const lng = Number(longitudeInput.current.value);
 
     if (
       // Number() converts empty strings to zero, so check them separately.
-      latitude === "" ||
-      longitude === "" ||
+      latitudeInput.current.value === "" ||
+      longitudeInput.current.value === "" ||
       // Reject non-numeric and infinite values.
       !Number.isFinite(lat) ||
       !Number.isFinite(lng) ||
@@ -169,28 +238,27 @@ function ManageRoutes() {
             <strong>Add a road</strong>
             <input
               type="text"
+              name="roadName"
               placeholder="Road name"
               style={styles.sidebarInput}
             />
             <input
               type="text"
               placeholder="Latitude"
-              value={latitude}
-              onChange={(e) => setLatitude(e.target.value)}
+              ref={latitudeInput}
               style={styles.sidebarInput}
             />
             <input
               type="text"
               placeholder="Longitude"
-              value={longitude}
-              onChange={(e) => setLongitude(e.target.value)}
+              ref={longitudeInput}
               style={styles.sidebarInput}
             />
             <div style={styles.mapButtons}>
               <button type="button" onClick={goToPoint} style={styles.button}>
                 Go to Point &nbsp; &rarr;
               </button>
-              <button type="submit" style={styles.button}>
+              <button type="submit" onClick={addRoad} style={styles.button}>
                 Add Road &nbsp; &#43;
               </button>
             </div>
