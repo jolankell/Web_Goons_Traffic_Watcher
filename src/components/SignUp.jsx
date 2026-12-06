@@ -37,7 +37,7 @@ export default function SignUp() {
 
       setStatusMessage(
         data.session
-          ? "Account created and signed in."
+          ? "Account created. Return to sign in."
           : "Account created. Check your email to confirm your account.",
       );
     } catch (error) {
