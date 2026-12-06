@@ -1,13 +1,23 @@
-import { MapContainer, TileLayer } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 
 function ManageRoutes() {
     const [roads, setRoads] = useState([]);
+    const [selectedPoint, setSelectedPoint] = useState(null);
+
+    function MapClickHandler() {
+        useMapEvents({
+            click(e) {
+                setSelectedPoint(e.latlng);
+            }
+        });
+
+        return null;
+    }
 
     function deleteRoad(roadId) {
-
     }
 
     useEffect(() => {
@@ -43,14 +53,33 @@ function ManageRoutes() {
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         />
+                        <MapClickHandler setSelectedPoint={setSelectedPoint} />
+                        {selectedPoint && (
+                            <Marker position={selectedPoint} />
+                        )}
+
                     </MapContainer>
                 </div>
                 <div className="manage-sidebar" style={styles.sidebar}>
                     <form style={styles.sidebarForm}>
                         Add a road
-                        <input type="text" placeholder="Road name" style={styles.sidebarInput} />
-                        <input type="text" placeholder="Latitude" style={styles.sidebarInput} />
-                        <input type="text" placeholder="Longitude" style={styles.sidebarInput} />
+                        <input
+                            type="text"
+                            placeholder="Road name"
+                            style={styles.sidebarInput}
+                        />
+                        <input
+                            type="text"
+                            placeholder="Latitude"
+                            value={selectedPoint?.lat.toFixed(6) ?? ""}
+                            style={styles.sidebarInput}
+                        />
+                        <input
+                            type="text"
+                            placeholder="Longitude"
+                            value={selectedPoint?.lng.toFixed(6) ?? ""}
+                            style={styles.sidebarInput}
+                        />
                     </form>
                     <div className="current-roads">
                         Monitored Roads
