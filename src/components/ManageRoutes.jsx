@@ -3,21 +3,22 @@ import 'leaflet/dist/leaflet.css';
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 
+function MapClickHandler({ onPointSelected }) {
+    useMapEvents({
+        click(e) {
+            onPointSelected(e.latlng);
+        }
+    });
+
+    return null;
+}
+
 function ManageRoutes() {
     const [roads, setRoads] = useState([]);
     const [selectedPoint, setSelectedPoint] = useState(null);
 
-    function MapClickHandler() {
-        useMapEvents({
-            click(e) {
-                setSelectedPoint(e.latlng);
-            }
-        });
-
-        return null;
-    }
-
     function deleteRoad(roadId) {
+        roadId;
     }
 
     useEffect(() => {
@@ -42,8 +43,8 @@ function ManageRoutes() {
     return (
         <div className="manage-routes">
             Manage Routes
-            <div className="manage-layout" styles={styles.layout}>
-                <div className="manage-map">
+            <div className="manage-layout" style={styles.layout}>
+                <div className="manage-map" style={styles.map}>
                     <MapContainer
                         center={[47.6062, -122.3321]}
                         zoom={12}
@@ -53,7 +54,8 @@ function ManageRoutes() {
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         />
-                        <MapClickHandler setSelectedPoint={setSelectedPoint} />
+                        <MapClickHandler onPointSelected={setSelectedPoint} />
+                        
                         {selectedPoint && (
                             <Marker position={selectedPoint} />
                         )}
@@ -62,7 +64,7 @@ function ManageRoutes() {
                 </div>
                 <div className="manage-sidebar" style={styles.sidebar}>
                     <form style={styles.sidebarForm}>
-                        Add a road
+                        <strong>Add a road</strong>
                         <input
                             type="text"
                             placeholder="Road name"
@@ -80,9 +82,10 @@ function ManageRoutes() {
                             value={selectedPoint?.lng.toFixed(6) ?? ""}
                             style={styles.sidebarInput}
                         />
+                        <button type="submit">Add Road</button>
                     </form>
-                    <div className="current-roads">
-                        Monitored Roads
+                    <div className="current-roads" style={styles.currentRoads}>
+                        <strong>Monitored Roads</strong>
                         {roads ? roads.map((road) => (
                             <div key={road.id} style={styles.roadItem}>
                                 <div style={styles.roadInfo}>
@@ -132,7 +135,9 @@ const styles = {
     },
     currentRoads: {
         marginTop: "20px",
-        fontSize: "14px",
+    },
+    strong: {
+        fontWeight: "bold",
     },
     roadItem: {
         display: "flex",
