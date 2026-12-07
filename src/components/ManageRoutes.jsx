@@ -57,19 +57,29 @@ function ManageRoutes() {
   const latitudeInput = useRef(null);
   const longitudeInput = useRef(null);
 
+  /**
+   * Creates a monitored road and associates it with the current user
+   * through a Supabase database function.
+   *
+   * @param {Object} event - Form submission event.
+   */
   async function addRoad(event) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
     const roadName = formData.get("roadName").trim();
-    const lat = Number(formData.get("latitude"));
-    const lng = Number(formData.get("longitude"));
+    const latitude = formData.get("latitude").trim();
+    const longitude = formData.get("longitude").trim();
+
+    const lat = Number(latitude);
+    const lng = Number(longitude);
 
     if (
-      !roadName.trim() ||
-      !latitudeInput.current.value.trim() ||
-      !longitudeInput.current.value.trim() ||
+      !roadName ||
+      !latitude ||
+      !longitude ||
       !Number.isFinite(lat) ||
       !Number.isFinite(lng) ||
       lat < -90 ||
@@ -81,7 +91,32 @@ function ManageRoutes() {
       return;
     }
 
-    // Retrieve the currently authenticated user.
+    // Create the road and its user association in one transaction.
+    const { data: newRoad, error } = await supabase
+      .rpc("add_monitored_road", {
+        p_name: roadName,
+        p_latitude: lat,
+        p_longitude: lng,
+      })
+      .single();
+
+    if (error) {
+      console.error("Error adding road:", error);
+      return;
+    }
+
+    setRoads((previousRoads) => [...previousRoads, newRoad]);
+
+    form.reset();
+    setSelectedPoint(null);
+  }
+
+  /**
+   * Removes the association between a road and the current user.
+   *
+   * @param {number} roadId - Unique database ID of the road.
+   */
+  async function deleteRoad(roadId) {
     const {
       data: { user },
       error: userError,
@@ -92,63 +127,24 @@ function ManageRoutes() {
       return;
     }
 
-    // GeoJSON stores longitude before latitude.
-    const gpsPoint = {
-      type: "Point",
-      coordinates: [lng, lat],
-    };
-
-    // Need to use .select() to ask for the id to be returned, supabase doesn't return it by default
-    const { data: newRoad, error: roadError } = await supabase
-      .from("road")
-      .insert({
-        name: roadName,
-        gps_point: gpsPoint,
-      })
-      .select("id, name, gps_point, status")
-      .single();
-
-    if (roadError) {
-      console.error("Error adding road:", roadError);
-      return;
-    }
-
-    // Associate the road with the current user's profile.
-    const { error: associationError } = await supabase
-      .from("profile_to_road")
-      .insert({
-        profile_id: user.id,
-        road_id: newRoad.id,
-      });
-
-    if (associationError) {
-      console.error("Error associating road:", associationError);
-      return;
-    }
-
-    setRoads((previousRoads) => [...previousRoads, newRoad]);
-
-    latitudeInput.current.value = "";
-    longitudeInput.current.value = "";
-    setSelectedPoint(null);
-  }
-
-  /**
-   * Removes a road from the current user's monitored roads.
-   *
-   * @param {number} roadId - Unique database ID of the road.
-   */
-  async function deleteRoad(roadId) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("profile_to_road")
       .delete()
-      .eq("id", roadId);
+      .eq("road_id", roadId)
+      .eq("profile_id", user.id)
+      .select("road_id");
 
     if (error) {
       console.error("Error deleting road:", error);
-    } else {
-      setRoads((prevRoads) => prevRoads.filter((road) => road.id !== roadId));
+      return;
     }
+
+    if (data.length === 0) {
+      console.error("No road association was deleted");
+      return;
+    }
+
+    setRoads((prevRoads) => prevRoads.filter((road) => road.id !== roadId));
   }
 
   /**
@@ -174,8 +170,8 @@ function ManageRoutes() {
 
     if (
       // Number() converts empty strings to zero, so check them separately.
-      latitudeInput.current.value === "" ||
-      longitudeInput.current.value === "" ||
+      latitudeInput.current.value.trim() === "" ||
+      longitudeInput.current.value.trim() === "" ||
       // Reject non-numeric and infinite values.
       !Number.isFinite(lat) ||
       !Number.isFinite(lng) ||
@@ -221,10 +217,7 @@ function ManageRoutes() {
             zoom={12}
             style={{ height: "500px", width: "100%" }}
           >
-            <TileLayer
-              url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            />
+            <TileLayer url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png" />
 
             {/* Synchronize the map and coordinate inputs in both directions. */}
             <MapClickHandler onPointSelected={selectPoint} />
@@ -234,59 +227,65 @@ function ManageRoutes() {
           </MapContainer>
         </div>
         <div className="manage-sidebar" style={styles.sidebar}>
-          <form style={styles.sidebarForm}>
+          <form onSubmit={addRoad} style={styles.sidebarForm}>
             <strong>Add a road</strong>
+
             <input
               type="text"
               name="roadName"
               placeholder="Road name"
               style={styles.sidebarInput}
             />
+
             <input
               type="text"
+              name="latitude"
               placeholder="Latitude"
               ref={latitudeInput}
               style={styles.sidebarInput}
             />
+
             <input
               type="text"
+              name="longitude"
               placeholder="Longitude"
               ref={longitudeInput}
               style={styles.sidebarInput}
             />
+
             <div style={styles.mapButtons}>
               <button type="button" onClick={goToPoint} style={styles.button}>
                 Go to Point &nbsp; &rarr;
               </button>
-              <button type="submit" onClick={addRoad} style={styles.button}>
+
+              <button type="submit" style={styles.button}>
                 Add Road &nbsp; &#43;
               </button>
             </div>
           </form>
+
           <div className="current-roads" style={styles.currentRoads}>
             <strong>Monitored Roads</strong>
-            {roads
-              ? roads.map((road) => (
-                  <div key={road.id} style={styles.roadItem}>
-                    <div style={styles.roadInfo}>
-                      <strong>{road.name}</strong>
-                      <small style={styles.roadCoordinates}>
-                        {/* GeoJSON stores coordinates as [longitude, latitude].
+            {roads.map((road) => (
+              <div key={road.id} style={styles.roadItem}>
+                <div style={styles.roadInfo}>
+                  <strong>{road.name}</strong>
+                  <small style={styles.roadCoordinates}>
+                    {/* GeoJSON stores coordinates as [longitude, latitude].
                             Display them in the conventional latitude, longitude order.
                             Optional chaining handles missing GPS data. */}
-                        {road.gps_point?.coordinates?.[1]?.toFixed(5)},
-                        {road.gps_point?.coordinates?.[0]?.toFixed(5)}
-                      </small>
-                    </div>
-                    <button
-                      onClick={() => deleteRoad(road.id)}
-                      style={styles.deleteButton}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))
-              : "loading..."}
+                    {road.gps_point?.coordinates?.[1]?.toFixed(5)},
+                    {road.gps_point?.coordinates?.[0]?.toFixed(5)}
+                  </small>
+                </div>
+                <button
+                  onClick={() => deleteRoad(road.id)}
+                  style={styles.deleteButton}
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </div>
