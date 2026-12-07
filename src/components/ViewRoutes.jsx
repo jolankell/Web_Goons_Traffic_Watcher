@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
-import { Button } from "react-bootstrap";
 
 export default function ViewRoutes() {
   const [routes, setRoutes] = useState(null);
@@ -66,12 +65,6 @@ export default function ViewRoutes() {
           })}
         </ul>
       )}
-      <Button variant="primary" href="/ManageRoutes">
-        Add Route
-      </Button>
-      <Button variant="secondary" href="/home">
-        Back
-      </Button>
     </>
   );
 }

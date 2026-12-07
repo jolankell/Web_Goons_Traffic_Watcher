@@ -302,12 +302,6 @@ function ManageRoutes() {
           </div>
         </div>
       </div>
-      <Button variant="primary" href="/ViewRoutes">
-        View Routes
-      </Button>
-      <Button variant="secondary" href="/home">
-        Back
-      </Button>
     </div>
   );
 }

@@ -5,10 +5,16 @@ import SignUp from "./components/SignUp";
 import ViewRoutes from "./components/ViewRoutes";
 import ManageRoutes from "./components/ManageRoutes";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import "./App.css";
 
 function App() {
   return (
     <BrowserRouter>
+      <nav>
+        <Link to="/home">Home</Link>
+        <Link to="/ViewRoutes">View Routes</Link>
+        <Link to="/ManageRoutes">Manage Routes</Link>
+      </nav>
       <h1>Traffic Tracker</h1>
       <p>Track your traffic easily</p>
       <Routes>
