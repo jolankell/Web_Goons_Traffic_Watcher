@@ -55,45 +55,61 @@ export default function SignUp() {
     <>
       <h2>Sign Up</h2>
       <Form onSubmit={handleSubmit} className="login-form">
-        <input
-          type="text"
-          placeholder="First Name"
-          required
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-        />
-
-        <input
-          type="text"
-          placeholder="Last Name"
-          required
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-        />
-
-        <input
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          autoComplete="new-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="login-field">
+          <label htmlFor="signup-first-name">First name</label>
+          <input
+            id="signup-first-name"
+            type="text"
+            placeholder="First name"
+            autoComplete="given-name"
+            required
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+          />
+        </div>
+        <div className="login-field">
+          <label htmlFor="signup-last-name">Last name</label>
+          <input
+            id="signup-last-name"
+            type="text"
+            placeholder="Last name"
+            autoComplete="family-name"
+            required
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+          />
+        </div>
+        <div className="login-field">
+          <label htmlFor="signup-email">Email</label>
+          <input
+            id="signup-email"
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div className="login-field">
+          <label htmlFor="signup-password">Password</label>
+          <input
+            id="signup-password"
+            type="password"
+            placeholder="Create a password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Creating account..." : "Create Account"}
         </Button>
         {errorMessage && <p role="alert">{errorMessage}</p>}
         {statusMessage && <p role="status">{statusMessage}</p>}
       </Form>
-      <p>
+      <p className="signup-prompt">
         Already have an account? <Link to="/">Sign in</Link>
       </p>
     </>

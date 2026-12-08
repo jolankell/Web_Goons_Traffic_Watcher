@@ -1,7 +1,92 @@
-nav {
-    display: flex;
+.app-navbar {
+  box-sizing: border-box;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--code-bg);
+  text-align: left;
 }
 
-nav a {
-    margin: 20px;
+.app-navbar .app-nav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: clamp(16px, 4vw, 32px);
+}
+
+.app-navbar .app-nav a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.app-navbar .app-nav a:hover {
+  color: var(--accent);
+}
+
+.auth-card {
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  min-height: 360px;
+  margin: 24px auto;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  background: var(--code-bg);
+  box-shadow: var(--shadow);
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.auth-card .login-form {
+  width: 100%;
+  max-width: none;
+  gap: 12px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.login-field label {
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.login-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  background: var(--bg);
+  font: inherit;
+}
+
+.login-field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.signup-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 24px;
+  }
 }
