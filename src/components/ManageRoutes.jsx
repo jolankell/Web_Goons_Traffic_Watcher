@@ -267,11 +267,11 @@ function ManageRoutes() {
             />
 
             <div style={styles.mapButtons}>
-              <button type="button" onClick={goToPoint} style={styles.button}>
+              <button type="button" onClick={goToPoint} style={styles.button} className="mapButton">
                 Go to Point &nbsp; &rarr;
               </button>
 
-              <button type="submit" style={styles.button}>
+              <button type="submit" style={styles.button} className="mapButton">
                 Add Road &nbsp; &#43;
               </button>
             </div>
@@ -294,6 +294,7 @@ function ManageRoutes() {
                 <button
                   onClick={() => deleteRoad(road.id)}
                   style={styles.deleteButton}
+                  className="deleteRoute"
                 >
                   Delete
                 </button>
@@ -302,8 +303,8 @@ function ManageRoutes() {
           </div>
         </div>
       </div>
-      <p>Go turn on notifications for your email. We'll email you when traffic starts</p>
-      <p> -- You may need to check your spam --</p>
+      <p className="emailInstructions">Go turn on notifications for your email. We'll email you when traffic starts</p>
+      <p className="emailInstructions"> -- You may need to check your spam --</p>
     </div>
   );
 }

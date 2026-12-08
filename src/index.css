@@ -104,9 +104,53 @@ p {
   background: var(--code-bg);
   color: var(--text-h);
   text-decoration: none;
+  transition: background-color 0.3s ease-in-out 0s;
+}
+
+.homepage a:hover {
+  background-color: var(--accent);
 }
 
 ol {
   list-style-position: inside;
   padding-left: 0;
+}
+
+.viewRouteDiv {
+  border-top: var(--code-bg) solid 2.5px;
+  border-bottom: var(--code-bg) solid 2.5px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.viewRouteDiv h3 {
+  margin-top: 15px;
+}
+
+.viewRouteDiv a {
+  color: var(--text-h);
+  margin-bottom: 15px;
+}
+
+.viewRouteDiv a:hover {
+  color: var(--accent);
+}
+
+.homeInstructions li {
+  margin-bottom: 10px;
+}
+
+.mapButton, .deleteRoute {
+  transition: filter 0.15s ease;
+}
+
+.mapButton:hover, .deleteRoute:hover {
+  filter: brightness(.7);
+}
+
+.emailInstructions {
+  margin-bottom: 10px;
 }

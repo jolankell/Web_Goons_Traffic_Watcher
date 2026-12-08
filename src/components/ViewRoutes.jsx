@@ -38,13 +38,13 @@ export default function ViewRoutes() {
       {routes?.length === 0 && <p>No routes added yet</p>}
 
       {routes?.length > 0 && (
-        <ul>
+        <div>
           {routes.map((route) => {
             const point = route.gps_point;
             const coordinates = point?.coordinates;
 
             return (
-              <li key={route.id}>
+              <div key={route.id} className="viewRouteDiv">
                 <h3>{route.name}</h3>
                 <p>Status: {route.status || "Unknown"}</p>
                 {Array.isArray(coordinates) && (
@@ -60,10 +60,10 @@ export default function ViewRoutes() {
                     </a>
                   </>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
     </>
   );

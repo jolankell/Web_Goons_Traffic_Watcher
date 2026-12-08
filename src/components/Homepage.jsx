@@ -5,7 +5,7 @@ export default function Homepage() {
     return (
         <>
             <br></br><p>How to use:</p>
-            <ol>
+            <ol className="homeInstructions">
                 <li>Set up account/login</li>
                 <li>Go to Manage Routes</li>
                 <li>Select a point of a road to listen to</li>
