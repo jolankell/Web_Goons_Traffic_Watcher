@@ -6,6 +6,7 @@
   border-bottom: 1px solid var(--border);
   background-color: var(--code-bg);
   text-align: left;
+  position: relative;
 }
 
 .app-navbar .app-nav {
@@ -14,6 +15,18 @@
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: clamp(16px, 4vw, 32px);
+}
+
+.app-navbar .sign-out {
+    margin-left: auto;
+}
+
+.user-welcome {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--text-h);
 }
 
 .app-navbar .app-nav a {

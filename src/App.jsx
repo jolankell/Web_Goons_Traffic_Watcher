@@ -7,16 +7,58 @@ import ManageRoutes from "./components/ManageRoutes";
 import {
   BrowserRouter,
   Link,
+  useNavigate,
   Navigate,
   Route,
   Routes,
   useLocation,
 } from "react-router-dom";
 import "./App.css";
+import { useState, useEffect } from "react";
+import { supabase } from "./supabaseClient";
 
 function AppContent() {
   const { pathname } = useLocation();
   const showNav = ["/home", "/ViewRoutes", "/ManageRoutes"].includes(pathname); // Showing navbar only on certain pages
+  const navigate = useNavigate();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [name, setName] = useState("User");
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+
+    try {
+      const { error } = await supabase.auth.signOut();
+      if(error) {
+        alert(error.message);
+        return;
+      }
+      navigate("/", { replace: true });
+    }
+    catch(error) {
+      alert(error.message);
+    } 
+    finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  useEffect(() => {
+  async function getName() {
+    const { data: userName, error: userNameError} = await supabase
+    .from("profile")
+    .select("first_name")
+    .single();
+
+    if(userNameError) {
+      console.log(userNameError.message);
+    }
+    else {
+      setName(userName.first_name);
+    }
+  }
+  getName();
+}, []);
 
   return (
     <>
@@ -32,11 +74,15 @@ function AppContent() {
             <Nav.Link as={Link} to="/ManageRoutes">
               Manage Routes
             </Nav.Link>
+            <Nav.Link className="sign-out" onClick={handleSignOut} disabled={isSigningOut}>
+                {isSigningOut ? "Signing out..." : "Sign out"}
+            </Nav.Link>
           </Nav>
+          <p className="user-welcome">Welcome {name ? `${name}` : "User"}</p>
         </Navbar>
       )}
       <h1>Traffic Tracker</h1>
-      <p>Track your traffic easily</p>
+      <p>Let us worry about your traffic</p>
       <Routes>
         <Route
           path="/"

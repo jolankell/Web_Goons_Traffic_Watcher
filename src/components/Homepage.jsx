@@ -1,40 +1,17 @@
-import { useState } from "react";
-import { Button } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
-import { supabase } from "../supabaseClient";
 
 export default function Homepage() {
-    const navigate = useNavigate();
-    const [errorMessage, setErrorMessage] = useState("");
-    const [isSigningOut, setIsSigningOut] = useState(false);
-
-    const handleSignOut = async () => {
-        setErrorMessage("");
-        setIsSigningOut(true);
-
-        try {
-            const { error } = await supabase.auth.signOut();
-
-            if (error) {
-                setErrorMessage(error.message);
-                return;
-            }
-
-            navigate("/", { replace: true });
-        } catch (error) {
-            setErrorMessage(
-                error instanceof Error
-                    ? error.message
-                    : "Unable to sign out. Please try again.",
-            );
-        } finally {
-            setIsSigningOut(false);
-        }
-    };
 
     return (
         <>
+            <br></br><p>How to use:</p>
+            <ol>
+                <li>Set up account/login</li>
+                <li>Go to Manage Routes</li>
+                <li>Select a point of a road to listen to</li>
+                <li>Name and add the road</li>
+                <li>Sit back, relax and well take care of the rest</li>
+            </ol>
             <div className="homepage">
                 <Link className="routeList" to="/ViewRoutes">
                     View Routes
@@ -44,11 +21,6 @@ export default function Homepage() {
                     Manage Routes
                 </Link>
             </div>
-
-            <Button className="signOut" onClick={handleSignOut} disabled={isSigningOut}>
-                {isSigningOut ? "Signing out..." : "Sign out"}
-            </Button>
-            {errorMessage && <p role="alert">{errorMessage}</p>}
         </>
     );
 }

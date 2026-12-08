@@ -302,6 +302,8 @@ function ManageRoutes() {
           </div>
         </div>
       </div>
+      <p>Go turn on notifications for your email. We'll email you when traffic starts</p>
+      <p> -- You may need to check your spam --</p>
     </div>
   );
 }
