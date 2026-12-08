@@ -110,7 +110,7 @@ export default function SignUp() {
         {statusMessage && <p role="status">{statusMessage}</p>}
       </Form>
       <p className="signup-prompt">
-        Already have an account? <Link to="/">Sign in</Link>
+        Already have an account? <Link to="/">Login</Link>
       </p>
     </>
   );
