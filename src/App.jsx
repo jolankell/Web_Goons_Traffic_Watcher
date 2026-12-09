@@ -45,25 +45,27 @@ function AppContent() {
 
   useEffect(() => {
     async function getName() {
-      const {data: {user: userAuth}} = await supabase.auth.getUser();
-      if (!userAuth) {
-        navigate("/", { replace: true });
-        return;
-      }
+      if(pathname != "/signup") {
+        const {data: {user: userAuth}} = await supabase.auth.getUser();
+        if (!userAuth) {
+          navigate("/", { replace: true });
+          return;
+        }
 
-      const { data: userName, error: userNameError} = await supabase
-      .from("profile")
-      .select("first_name")
-      .maybeSingle();
+        const { data: userName, error: userNameError} = await supabase
+        .from("profile")
+        .select("first_name")
+        .maybeSingle();
 
-      if(userNameError) {
-        console.log(userNameError.message);
-      }
-      else if(userName) {
-        setName(userName.first_name);
-      }
-      else {
-        setName("Unknown User");
+        if(userNameError) {
+          console.log(userNameError.message);
+        }
+        else if(userName) {
+          setName(userName.first_name);
+        }
+        else {
+          setName("Unknown User");
+        }
       }
     }
     getName();
