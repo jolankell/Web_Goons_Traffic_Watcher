@@ -11,7 +11,7 @@ export default function ViewRoutes() {
         error: authError,
       } = await supabase.auth.getUser();
 
-      if (authError) throw authError;
+      if (authError) return;
 
       if (!user) {
         setRoutes([]);
