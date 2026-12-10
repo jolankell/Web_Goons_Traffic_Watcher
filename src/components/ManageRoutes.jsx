@@ -138,20 +138,21 @@ function ManageRoutes() {
       return;
     }
 
+    // Delete single road invloved in the profile_to_road table, will cascade and delete connection as well
+
     const { data, error } = await supabase
-      .from("profile_to_road")
+      .from("road")
       .delete()
-      .eq("road_id", roadId)
-      .eq("profile_id", user.id)
-      .select("road_id");
+      .eq("id", roadId)
+      .select();
 
     if (error) {
-      console.error("Error deleting road:", error);
+      console.error("Error deleting road", error);
       return;
     }
 
     if (data.length === 0) {
-      console.error("No road association was deleted");
+      console.error("No road was deleted");
       return;
     }
 
